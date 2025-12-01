@@ -6,6 +6,9 @@ scipy>=1.7.0
 ipython>=7.0.0
 jupyter>=1.0.0
 
+# Audio playback (cross-platform fallback)
+simpleaudio>=1.0.4
+
 # Optional: For better testing
 pytest>=6.0.0
 pytest-cov>=2.10.0
