@@ -90,13 +90,27 @@ def play_audio_file(file_path):
         print(f"✓ Playing audio: {file_path}")
         return True
 
-    except subprocess.CalledProcessError:
-        print("✗ Error playing audio file")
-        return False
-    except FileNotFoundError:
-        print("✗ Audio player not found on this system")
-        print(f"  You can manually play the audio file: {file_path}")
-        return False
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        # System player failed or wasn't found — try Python fallback using simpleaudio
+        try:
+            import simpleaudio as sa
+
+            try:
+                wave_obj = sa.WaveObject.from_wave_file(file_path)
+                play_obj = wave_obj.play()
+                print(f"✓ Playing audio via simpleaudio: {file_path}")
+                play_obj.wait_done()
+                return True
+            except Exception as e:
+                print(f"✗ simpleaudio failed to play the file: {e}")
+                print(f"  You can manually play the audio file: {file_path}")
+                return False
+
+        except ImportError:
+            print("✗ No suitable audio player found and 'simpleaudio' is not installed.")
+            print("  Install it with: pip install simpleaudio")
+            print(f"  Or manually play the audio file: {file_path}")
+            return False
 
 
 def main():
